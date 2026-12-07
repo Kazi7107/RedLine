@@ -35,15 +35,17 @@ import {
   today,
   typicalListing,
   vehicleRecord,
+  listingCountFor,
 } from "./reference";
 import type { DataSource, PricePoint, SafetyData, VinDecodeResult } from "./types";
 
 /**
- * Listings snapshot behind typicalPrice / typicalMileage in the seed.
- * Update all three when the snapshot is refreshed.
+ * Market values: trims with a listingCount come from the Cars.com snapshot on
+ * LISTINGS_DATE (lib/data/mock/listings-snapshot.md); the rest are estimates
+ * entered on ESTIMATES_DATE. Update these when the snapshot is refreshed.
  */
-const LISTINGS_DATE = "2026-11-01";
-const LISTINGS_NAME = "WA listings snapshot (estimate)";
+const LISTINGS_DATE = "2026-12-06";
+const ESTIMATES_DATE = "2026-11-01";
 const REFERENCE_GAS = 4.29;
 
 const warn = (what: string, err: unknown) => console.warn(`[redline] ${what} failed, using reference data:`, (err as Error).message);
@@ -142,7 +144,11 @@ export const liveSource: DataSource = {
 
   async getMarketValue(trimKey, mileage) {
     // Median listing price for this trim from the snapshot, adjusted for the buyer's mileage.
-    return referenceMarketValue(trimKey, mileage, stamp("marketcheck", LISTINGS_DATE, false, LISTINGS_NAME));
+    const n = listingCountFor(trimKey);
+    const priceStamp = n
+      ? stamp("marketcheck", LISTINGS_DATE, false, `Cars.com listings near Seattle (${n} cars)`)
+      : stamp("marketcheck", ESTIMATES_DATE, false, "Typical WA listing (estimate)");
+    return referenceMarketValue(trimKey, mileage, priceStamp);
   },
 
   async getAaaStamp() {

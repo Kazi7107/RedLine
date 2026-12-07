@@ -26,7 +26,7 @@ export const SOURCE_NAMES: Record<SourceId, string> = {
   bankrate: "Bankrate",
   "wa-dol": "WA DOL",
   "wa-dor": "WA DOR",
-  marketcheck: "WA listings snapshot (estimate)",
+  marketcheck: "WA used listings",
 };
 
 const DAY = 86_400_000;
@@ -131,6 +131,11 @@ export function referenceSafety(modelKey: string, safetyStamp: SourceStamp): Saf
     unitsSold: m.seed.unitsSold,
     stamp: safetyStamp,
   };
+}
+
+/** How many listings this trim's market value came from; null = estimate. */
+export function listingCountFor(trimKey: string): number | null {
+  return BY_TRIM.get(trimKey)?.trim.listingCount ?? null;
 }
 
 /** Market value from the typical listing for this trim, adjusted for mileage. */

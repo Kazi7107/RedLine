@@ -70,6 +70,8 @@ const HYBRID_BATTERY = (probability: number, peakYear: number): RiskFlag => ({
   checkTip: "Ask for a hybrid battery health check during the inspection. Many shops can read the cell voltages in 20 minutes.",
 });
 
+// Market values: trims with listingCount come from a Cars.com snapshot (Dec 6, 2026);
+// see lib/data/mock/listings-snapshot.md. Trims without it are estimates.
 export const SEED: SeedModel[] = [
   {
     year: 2017, make: "Honda", model: "Civic", vehicleClass: "compact", resale: 0.9, synthetic: true, unitsSold: 377000,
@@ -81,9 +83,9 @@ export const SEED: SeedModel[] = [
     ],
     note: "Solid all-rounder. Owner complaints are mostly annoying stuff, not engine or transmission.",
     trims: [
-      { name: "LX", engine: "2.0L CVT", mpg: 34, epaId: 38247, typicalPrice: 15900, typicalMileage: 68400, msrp: 19700, common: true, vin: "19XFC2F59HE012345" },
-      { name: "EX", engine: "1.5L turbo CVT", mpg: 36, epaId: 38249, typicalPrice: 17200, typicalMileage: 62000, msrp: 22600 },
-      { name: "Sport", engine: "2.0L manual", mpg: 32, epaId: 38246, typicalPrice: 16800, typicalMileage: 60000, msrp: 21300 },
+      { name: "LX", engine: "2.0L CVT", mpg: 34, epaId: 38247, typicalPrice: 16900, typicalMileage: 68400, msrp: 19700, common: true, vin: "19XFC2F59HE012345" },
+      { name: "EX", engine: "1.5L turbo CVT", mpg: 36, epaId: 38249, typicalPrice: 17200, typicalMileage: 79850, listingCount: 5, msrp: 22600 },
+      { name: "Sport", engine: "2.0L manual", mpg: 32, epaId: 38246, typicalPrice: 17850, typicalMileage: 60000, msrp: 21300 },
     ],
   },
   {
@@ -139,9 +141,9 @@ export const SEED: SeedModel[] = [
     ],
     note: "Cheapest sticker, priciest to own. The automatic transmission is a known trouble spot, so repairs could run high.",
     trims: [
-      { name: "S", engine: "2.0L auto", mpg: 31, epaId: 35962, typicalPrice: 7400, typicalMileage: 90000, msrp: 17200 },
-      { name: "SE", engine: "2.0L auto", mpg: 31, epaId: 35962, typicalPrice: 8900, typicalMileage: 81500, msrp: 19400, common: true, vin: "1FADP3F28FL123456" },
-      { name: "Titanium", engine: "2.0L auto", mpg: 30, epaId: 35962, typicalPrice: 9900, typicalMileage: 76000, msrp: 23500 },
+      { name: "S", engine: "2.0L auto", mpg: 31, epaId: 35962, typicalPrice: 8850, typicalMileage: 90000, msrp: 17200 },
+      { name: "SE", engine: "2.0L auto", mpg: 31, epaId: 35962, typicalPrice: 9950, typicalMileage: 93400, listingCount: 5, msrp: 19400, common: true, vin: "1FADP3F28FL123456" },
+      { name: "Titanium", engine: "2.0L auto", mpg: 30, epaId: 35962, typicalPrice: 11850, typicalMileage: 76000, msrp: 23500 },
     ],
   },
   {
@@ -186,9 +188,9 @@ export const SEED: SeedModel[] = [
     ],
     note: "Holds value well and hauls anything, but gas and tires cost a lot more than a car.",
     trims: [
-      { name: "XL", engine: "3.5L V6 6-speed", mpg: 20, epaId: 35920, typicalPrice: 18500, typicalMileage: 105000, msrp: 27500 },
-      { name: "XLT", engine: "2.7L EcoBoost 4x4", mpg: 20, epaId: 35922, typicalPrice: 22900, typicalMileage: 98000, msrp: 38000, common: true, vin: "1FTEW1EP5FFA12345" },
-      { name: "Lariat", engine: "3.5L EcoBoost 4x4", mpg: 19, epaId: 35923, typicalPrice: 27500, typicalMileage: 92000, msrp: 46500 },
+      { name: "XL", engine: "3.5L V6 6-speed", mpg: 20, epaId: 35920, typicalPrice: 14950, typicalMileage: 105000, msrp: 27500 },
+      { name: "XLT", engine: "2.7L EcoBoost 4x4", mpg: 20, epaId: 35922, typicalPrice: 16500, typicalMileage: 127850, listingCount: 11, msrp: 38000, common: true, vin: "1FTEW1EP5FFA12345" },
+      { name: "Lariat", engine: "3.5L EcoBoost 4x4", mpg: 19, epaId: 35923, typicalPrice: 21750, typicalMileage: 127350, listingCount: 6, msrp: 46500 },
     ],
   },
   {
@@ -215,9 +217,9 @@ export const SEED: SeedModel[] = [
     ],
     note: "Feels like a lot of car for the price, but German luxury repairs cost 40 to 50% more than a Camry's.",
     trims: [
-      { name: "320i", engine: "2.0L turbo 8-speed", mpg: 27, epaId: 36723, typicalPrice: 13900, typicalMileage: 82000, msrp: 34200 },
-      { name: "328i", engine: "2.0L turbo 8-speed", mpg: 27, epaId: 36792, typicalPrice: 15500, typicalMileage: 78000, msrp: 39500, common: true },
-      { name: "340i", engine: "3.0L turbo 8-speed", mpg: 24, epaId: 36888, typicalPrice: 19900, typicalMileage: 72000, msrp: 47000 },
+      { name: "320i", engine: "2.0L turbo 8-speed", mpg: 27, epaId: 36723, typicalPrice: 13300, typicalMileage: 82000, msrp: 34200 },
+      { name: "328i", engine: "2.0L turbo 8-speed", mpg: 27, epaId: 36792, typicalPrice: 15450, typicalMileage: 67500, listingCount: 6, msrp: 39500, common: true },
+      { name: "340i", engine: "3.0L turbo 8-speed", mpg: 24, epaId: 36888, typicalPrice: 19000, typicalMileage: 72000, msrp: 47000 },
     ],
   },
   {
@@ -245,9 +247,9 @@ export const SEED: SeedModel[] = [
     risks: [HYBRID_BATTERY(0.35, 4)],
     note: "Gas is almost nothing. Budget for the chance of a hybrid battery in the next few years.",
     trims: [
-      { name: "Two", engine: "1.8L hybrid", mpg: 50, epaId: 35556, typicalPrice: 13200, typicalMileage: 112000, msrp: 24200 },
-      { name: "Three", engine: "1.8L hybrid", mpg: 50, epaId: 35556, typicalPrice: 14200, typicalMileage: 106000, msrp: 26800, common: true },
-      { name: "Four", engine: "1.8L hybrid", mpg: 48, epaId: 35556, typicalPrice: 15500, typicalMileage: 99000, msrp: 29500 },
+      { name: "Two", engine: "1.8L hybrid", mpg: 50, epaId: 35556, typicalPrice: 12000, typicalMileage: 115000, listingCount: 5, msrp: 24200 },
+      { name: "Three", engine: "1.8L hybrid", mpg: 50, epaId: 35556, typicalPrice: 13100, typicalMileage: 106000, msrp: 26800, common: true },
+      { name: "Four", engine: "1.8L hybrid", mpg: 48, epaId: 35556, typicalPrice: 14300, typicalMileage: 99000, msrp: 29500 },
     ],
   },
   {
