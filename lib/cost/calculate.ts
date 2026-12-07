@@ -23,11 +23,19 @@ export const RULES = {
   laborInflation: 0.04,
   repairLowFactor: 0.65,
   repairHighFactor: 1.55,
-  waTitleFee: 35.5,
-  /** WA adds 0.3% sales/use tax on motor vehicles, on top of the local rate (RCW 82.08.020(3)). */
-  motorVehicleSalesTax: 0.003,
-  /** WA DOL basic registration + filing + plate/service fees, roughly. */
-  waBaseRegistration: 93,
+  /** Title fees. ESSB 5801 (2025) raised the title service fee $15 -> $18 and title filing fee $5.50 -> $6.50 from 2026-01-01. */
+  waTitleFee: 39.5,
+  /**
+   * WA's extra sales/use tax on motor vehicles, on top of the local rate (RCW 82.08.020(3)).
+   * ESSB 5801 (2025) raised it from 0.3% to 0.5% effective 2026-01-01.
+   */
+  motorVehicleSalesTax: 0.005,
+  /**
+   * WA DOL basic registration + filing + plate/service fees, roughly. ESSB 5801 raised the
+   * registration filing fee $4.50 -> $6 and renewal service fee $8 -> $11 from 2026-01-01.
+   * Not yet itemized against the DOL fee schedule.
+   */
+  waBaseRegistration: 97.5,
   rtaRate: 0.011,
 } as const;
 
@@ -41,15 +49,21 @@ interface ClassParams {
   extraRegistration: number;
 }
 
+/**
+ * Insurance ranges are anchored to Bankrate's 2026 Washington full-coverage average
+ * ($1,919/yr: 40-year-old driver, clean record, good credit, 100/300/100 limits), which
+ * the midsize range brackets. Other classes keep their original relativities to midsize.
+ * Other 2026 surveys put the WA average at $2,175-$2,323 (Insurance.com, Insurify, NerdWallet).
+ */
 export const CLASS_PARAMS: Record<VehicleClass, ClassParams> = {
-  compact: { depreciationRate: 0.11, insurance: [1100, 1550], repairBase: 520, tireSet: 640, brakeJob: 420, extraRegistration: 0 },
-  midsize: { depreciationRate: 0.11, insurance: [1150, 1650], repairBase: 600, tireSet: 720, brakeJob: 460, extraRegistration: 0 },
-  // extraRegistration: WA DOL $75 yearly hybrid fee.
-  hybrid: { depreciationRate: 0.1, insurance: [1100, 1550], repairBase: 540, tireSet: 640, brakeJob: 380, extraRegistration: 75 },
-  "compact-suv": { depreciationRate: 0.1, insurance: [1150, 1600], repairBase: 620, tireSet: 820, brakeJob: 500, extraRegistration: 0 },
-  "midsize-suv": { depreciationRate: 0.1, insurance: [1200, 1700], repairBase: 680, tireSet: 900, brakeJob: 540, extraRegistration: 0 },
-  "pickup-midsize": { depreciationRate: 0.08, insurance: [1200, 1700], repairBase: 640, tireSet: 1000, brakeJob: 560, extraRegistration: 45 },
-  "pickup-full": { depreciationRate: 0.085, insurance: [1300, 1850], repairBase: 790, tireSet: 1150, brakeJob: 620, extraRegistration: 65 },
+  compact: { depreciationRate: 0.11, insurance: [1500, 2125], repairBase: 520, tireSet: 640, brakeJob: 420, extraRegistration: 0 },
+  midsize: { depreciationRate: 0.11, insurance: [1575, 2250], repairBase: 600, tireSet: 720, brakeJob: 460, extraRegistration: 0 },
+  // extraRegistration: WA $75 yearly hybrid vehicle transportation electrification fee (RCW 46.17.324(2)).
+  hybrid: { depreciationRate: 0.1, insurance: [1500, 2125], repairBase: 540, tireSet: 640, brakeJob: 380, extraRegistration: 75 },
+  "compact-suv": { depreciationRate: 0.1, insurance: [1575, 2200], repairBase: 620, tireSet: 820, brakeJob: 500, extraRegistration: 0 },
+  "midsize-suv": { depreciationRate: 0.1, insurance: [1650, 2325], repairBase: 680, tireSet: 900, brakeJob: 540, extraRegistration: 0 },
+  "pickup-midsize": { depreciationRate: 0.08, insurance: [1650, 2325], repairBase: 640, tireSet: 1000, brakeJob: 560, extraRegistration: 45 },
+  "pickup-full": { depreciationRate: 0.085, insurance: [1775, 2525], repairBase: 790, tireSet: 1150, brakeJob: 620, extraRegistration: 65 },
 };
 
 const round = (n: number) => Math.round(n);
@@ -60,10 +74,16 @@ export function crossings(start: number, end: number, interval: number): number 
   return Math.floor(end / interval) - Math.floor(start / interval);
 }
 
-/** WA RTA depreciation schedule, approximated: share of MSRP still taxed at a given age. */
+/**
+ * Sound Transit RTA depreciation schedule: share of MSRP still taxed by year of service.
+ * RTA uses the pre-2006 schedule (bond covenants), published by WA DOL:
+ * year 1 = 100%, 2 = 95%, 3 = 89% ... 12 = 14%, 13+ = 10%.
+ * Index 0 is year of service 1 (age = this year - model year), matching how callers compute age.
+ * Not the general 2006 MVET schedule in RCW 82.44.035 (100, 81, 72, ...).
+ */
 export function rtaScheduleFactor(age: number): number {
-  const schedule = [1, 0.81, 0.72, 0.63, 0.55, 0.47, 0.41, 0.36, 0.32, 0.27, 0.24, 0.21, 0.19, 0.17, 0.15, 0.13, 0.12];
-  return schedule[Math.min(Math.max(age, 0), schedule.length - 1)] ?? 0.1;
+  const schedule = [1, 0.95, 0.89, 0.83, 0.74, 0.65, 0.57, 0.48, 0.4, 0.31, 0.22, 0.14, 0.1];
+  return schedule[Math.min(Math.max(age, 0), schedule.length - 1)];
 }
 
 function depreciation(input: CostInputs): { years: YearRange[]; overMarket: number } {

@@ -97,7 +97,7 @@ export default function Methodology() {
                 {CATEGORY_LABEL.insurance} <span className="tag-est">Estimate</span>
               </h2>
               <p>
-                Full-coverage averages for the type of car, adjusted for Washington. For a compact car that&apos;s about {money(ins[0])} to {money(ins[1])} a year. Rates rise
+                Full-coverage averages for the type of car, anchored to Washington&apos;s 2026 average (Bankrate: $1,919 a year). For a compact car that&apos;s about {money(ins[0])} to {money(ins[1])} a year. Rates rise
                 about {pct(RULES.insuranceInflation)} a year, and collision gets a little cheaper as the car is worth less.
               </p>
               <p className="callout">This is a range, not a quote. Your real price depends on your age, driving record, credit and the coverage you pick.</p>
@@ -130,7 +130,8 @@ export default function Methodology() {
             <section id="taxes">
               <h2>{CATEGORY_LABEL.taxes}</h2>
               <p>
-                Sales tax for your ZIP (WA DOR) plus the state                Sales tax for your ZIP (WA DOR) on the asking price, plus the title fee, in year one. Then yearly registration (WA DOL).apos;s extra {(RULES.motorVehicleSalesTax * 100).toFixed(1)}% motor vehicle tax on the asking price, plus the title fee, in year one. Then yearly registration (WA DOL), with the $75 hybrid fee where it applies. Inside the Sound Transit district we add
+                Sales tax for your ZIP (WA DOR) plus the state&apos;s extra {(RULES.motorVehicleSalesTax * 100).toFixed(1)}% motor vehicle tax on the asking price,
+                plus the title fee, in year one. Then yearly registration (WA DOL), with the $75 hybrid fee where it applies. Inside the Sound Transit district we add
                 the RTA motor vehicle excise tax, {(RULES.rtaRate * 100).toFixed(1)}% of the car&apos;s depreciated MSRP each year. That&apos;s why
                 this line says &ldquo;based on your ZIP&rdquo;.
               </p>

@@ -6,7 +6,7 @@
  * connect real data you implement lib/data/live.ts. This file stays as is.
  */
 import "server-only";
-import { calculateCosts } from "../cost/calculate";
+import { calculateCosts, RULES } from "../cost/calculate";
 import { reliabilityScore } from "../cost/reliability";
 import type { CategoryKey } from "../cost/types";
 import { CATEGORY_LABEL, COMPLAINT_LABEL } from "../categories";
@@ -223,7 +223,7 @@ export async function getEstimate(
     },
     taxes: {
       sources: [dor, dol],
-      method: `${(locale.salesTaxRate * 100).toFixed(1)}% sales tax in ${locale.county} County plus WA's 0.3% motor vehicle tax, then yearly WA registration${locale.rta ? " and the Sound Transit (RTA) excise tax" : ""}.`,
+      method: `${(locale.salesTaxRate * 100).toFixed(1)}% sales tax in ${locale.county} County plus WA's ${(RULES.motorVehicleSalesTax * 100).toFixed(1)}% motor vehicle tax, then yearly WA registration${locale.rta ? " and the Sound Transit (RTA) excise tax" : ""}.`,
       note: "Based on your ZIP",
     },
   };
