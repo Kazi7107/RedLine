@@ -64,7 +64,7 @@ export const liveSource: DataSource = {
   name: "live",
 
   async listCatalog() {
-    // TODO(db): select from vehicle_models join vehicle_trims.
+    // Future (db): select from vehicle_models join vehicle_trims.
     return listCatalog();
   },
 
@@ -107,7 +107,7 @@ export const liveSource: DataSource = {
       recalls: live.recalls ?? ref.recalls,
       complaints,
       complaintSummary: complaints === live.complaints ? complaintSummary(complaints) : m.seed.complaintSummary,
-      unitsSold: m.seed.unitsSold, // TODO(db): vehicle_models.units_sold
+      unitsSold: m.seed.unitsSold, // Future (db): vehicle_models.units_sold
       stamp: stamp(
         "nhtsa",
         allLive ? live.pulledAt : ref.stamp.pulledAt,
@@ -137,7 +137,7 @@ export const liveSource: DataSource = {
   },
 
   async getMarketValue(trimKey, mileage) {
-    // TODO(db): marketcheck_cache by trim + mileage bucket, refreshed daily with MARKETCHECK_API_KEY.
+    // Future (db): marketcheck_cache by trim + mileage bucket, refreshed daily with MARKETCHECK_API_KEY.
     // Until then: the typical WA listing for this trim, adjusted for mileage.
     return referenceMarketValue(trimKey, mileage, stamp("marketcheck", LISTINGS_DATE, false, "Typical WA listings"));
   },
@@ -147,7 +147,7 @@ export const liveSource: DataSource = {
   },
 
   async getLocale(zip) {
-    // TODO(db): wa_zip_locations → wa_tax_rates, wa_registration_fees.
+    // Future (db): wa_zip_locations → wa_tax_rates, wa_registration_fees.
     const locale = lookupLocale(zip);
     if (!locale) return null;
     return { locale, stamps: [stamp("wa-dor", REFERENCE_DATES.waDor), stamp("wa-dol", REFERENCE_DATES.waDol)] };
@@ -192,7 +192,7 @@ export const liveSource: DataSource = {
   },
 
   async getTypicalListing(key) {
-    // TODO(db): median price + mileage from marketcheck_cache.
+    // Future (db): median price + mileage from marketcheck_cache.
     return typicalListing(key);
   },
 };

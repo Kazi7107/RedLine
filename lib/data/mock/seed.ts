@@ -5,7 +5,7 @@
  * totals. Every total on the site is computed from them by lib/cost, so the
  * math is real even though the inputs are sample values.
  *
- * TODO(db): this file goes away. Its contents map to the reference tables
+ * Reference data, versioned in git. If a database is ever added, this maps to the reference tables
  * (vehicle_models, vehicle_trims, risk_flags) and cache tables
  * (nhtsa_cache, fueleconomy_cache, marketcheck_cache) in
  * supabase/migrations/0001_init.sql.

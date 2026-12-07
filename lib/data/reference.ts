@@ -4,7 +4,7 @@
  * Both DataSources read it. The mock source uses it for everything; the live
  * source uses it for these facts and as the fallback when an API is down.
  *
- * TODO(db): this mirrors the vehicle_models / vehicle_trims / risk_flags
+ * Future (db): this mirrors the vehicle_models / vehicle_trims / risk_flags
  * reference tables in supabase/migrations/0001_init.sql.
  */
 import type { CategoryKey } from "../cost/types";

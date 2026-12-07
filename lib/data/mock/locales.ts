@@ -6,7 +6,7 @@ import { isWashingtonZip } from "../../validation";
  * All EXACT rates checked against the WA DOR address rate lookup (webgis.dor.wa.gov),
  * period Q4 2026, using each city's city hall address. PREFIX fallbacks use the
  * Q4 2026 rate of the main city in each prefix (named per line below).
- * TODO(db): replace with the wa_tax_rates reference table, loaded quarterly
+ * Future (db): could become the wa_tax_rates reference table, loaded quarterly
  * from the WA DOR rate files (they key by location code, not ZIP, so the
  * table maps ZIP -> location code -> rate).
  */

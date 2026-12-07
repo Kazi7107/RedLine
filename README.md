@@ -2,9 +2,9 @@
 
 **The true 5-year cost of a used car in Washington State.** Not just the sticker price: value you lose, fuel, insurance, maintenance, repairs, and taxes and registration, plus a reliability score built from NHTSA recalls and complaints.
 
-UW CSS 496 capstone · Next.js (App Router, TypeScript) · Supabase (Postgres) · Vercel
+UW CSS 496 capstone · Next.js (App Router, TypeScript) · Vercel
 
-> **Status: ~90%, live data.** Every screen, state and interaction is built. MPG, recalls, owner complaints, VIN decoding and gas prices come **live** from FuelEconomy.gov, NHTSA and EIA. Market value, insurance, maintenance and WA taxes come from reference tables (no free API has them). Supabase and MarketCheck are not connected yet.
+> **Status: complete for CSS 496.** Every screen, state and interaction is built and deployed on Vercel. MPG, recalls, owner complaints, VIN decoding and gas prices come **live** from FuelEconomy.gov, NHTSA and EIA. Market value, insurance, maintenance and WA taxes come from reference tables (no free API has them), checked against WA DOR, the 2025 transportation law (ESSB 5801), WA DOL and Bankrate. There is no database, by design: see [Why there's no database](#why-theres-no-database-plans-changed).
 
 ---
 
@@ -70,7 +70,7 @@ page / API route ──► lib/data/index.ts ──► DataSource (mock | live) 
 - **[lib/data/index.ts](lib/data/index.ts)** is the only module pages and routes call. It picks the source from `USE_MOCK_DATA`, runs the cost model and builds the response.
 - **[lib/data/types.ts](lib/data/types.ts)** holds the `DataSource` interface and the `EstimateResponse` shape. The live implementation must keep both.
 - **[lib/cost/](lib/cost/)** holds the pure math: cost model, reliability score, best value, horizon/monthly. No I/O.
-- **`/api/estimate`** has `stage=summary` (totals) and `stage=full` (breakdown, recalls, complaints). The results page calls summary first, so the total shows before the breakdown, the same way the real API will behave.
+- **`/api/estimate`** has `stage=summary` (totals) and `stage=full` (breakdown, recalls, complaints). The results page calls summary first, so the total shows before the breakdown.
 
 ### What's live and what's reference data
 
@@ -82,9 +82,9 @@ page / API route ──► lib/data/index.ts ──► DataSource (mock | live) 
 | VIN decode | **Live**, NHTSA vPIC, matched to the catalog | same |
 | Gas price | **Live**, EIA weekly WA regular (with key), else FuelEconomy.gov U.S. average | [lib/sources/eia.ts](lib/sources/eia.ts) |
 | Catalog of 28 cars, class, resale factor, units sold, risk flags | Reference | [lib/data/mock/seed.ts](lib/data/mock/seed.ts) via [lib/data/reference.ts](lib/data/reference.ts) |
-| Market value (typical WA listing ± mileage) | Reference, until MarketCheck is wired up | `referenceMarketValue` |
-| Insurance, maintenance, repair factors | Reference (AAA) | `CLASS_PARAMS` in [lib/cost/calculate.ts](lib/cost/calculate.ts) |
-| ZIP → sales tax / RTA | Reference (WA DOR) | [lib/data/mock/locales.ts](lib/data/mock/locales.ts) |
+| Market value (typical WA listing ± mileage) | Reference (MarketCheck is future work) | `referenceMarketValue` |
+| Insurance (Bankrate WA average), maintenance and repair factors (AAA) | Reference | `CLASS_PARAMS` in [lib/cost/calculate.ts](lib/cost/calculate.ts) |
+| ZIP → sales tax / RTA | Reference (WA DOR, Q4 2026) | [lib/data/mock/locales.ts](lib/data/mock/locales.ts) |
 
 [lib/data/live.ts](lib/data/live.ts) ties it together. Responses sit in Next's data cache (MPG 30 days, NHTSA 1 day, gas 12 hours). If an API fails, that line falls back to the reference value and is marked paused, so an outage never breaks a page. NHTSA quirks handled: it answers "no results" with HTTP 400, and it files no complaints under some models (2015 F-150), in which case the reference counts are used and labeled.
 
@@ -92,17 +92,22 @@ The cost model, reliability score, best-value pick, monthly math, URL sharing an
 
 ---
 
-## What's left to connect (exact files)
+## Why there's no database (plans changed)
 
-1. **Apply the schema:** [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql). It has reference tables (public read) and cache tables (server only), with RLS on everything.
-2. **Load the reference tables** from the contents of [lib/data/mock/seed.ts](lib/data/mock/seed.ts) (models, trims, risk flags) and [lib/data/mock/locales.ts](lib/data/mock/locales.ts) (WA DOR rates). The AAA factors are `CLASS_PARAMS` in [lib/cost/calculate.ts](lib/cost/calculate.ts).
-3. **Swap the reference reads in [lib/data/live.ts](lib/data/live.ts) for table reads.** Each spot has a `TODO(db):`. The API calls already work; caching moves from Next's data cache to the cache tables (read the row, refresh past `refresh_after`, return it with `stale: true` on failure).
-4. **MarketCheck:** add a client in `lib/sources/` and use it in `getMarketValue` / `getTypicalListing`.
-5. **Set env vars** (server-side only, never `NEXT_PUBLIC_`): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `EIA_API_KEY`, `MARKETCHECK_API_KEY`.
+The original plan put Supabase (Postgres) behind the app: reference tables for the catalog, tax rates and cost factors, plus cache tables for API responses. That schema is still in [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql) as a record of the design, but it is **not used**, on purpose:
 
-You should **not** need to touch any page, component, `lib/cost`, or `lib/data/index.ts`. Search for `TODO(db)` to find every hand-off point.
+- **Everything the app shows is either live or versioned reference data.** MPG, recalls, complaints, VINs and gas prices come straight from the government APIs. The catalog, WA tax rates and cost factors change a few times a year at most, so they live in typed, reviewed, tested files in the repo, where every change shows up in git history.
+- **Caching is already handled.** Next's data cache on Vercel keeps API responses (MPG 30 days, NHTSA 1 day, gas 12 hours) and serves the reference value, marked as paused, if an API is down.
+- **Nothing needs to be stored per user.** There are no accounts, and comparisons are shared through the URL, so there's nothing to save.
+- **One less service** to run, secure, pay for and keep in sync with the code.
 
-Optional later: move the catalog to a cached fetch, since `getCatalog()` is called on `/` and `/compare`.
+A database would earn its place if Redline added user accounts or saved comparisons, a catalog too big to ship in code, or paid data that has to be refreshed on a schedule (e.g. MarketCheck listings). The spots that would read from it are marked `Future (db):` in [lib/data/live.ts](lib/data/live.ts).
+
+## Future work
+
+- **Live market value** from MarketCheck (paid API). Until then, value is based on typical WA listings by trim and mileage.
+- **Bigger catalog** than the current 28 cars.
+- **Itemized DOL fees:** registration and title totals are not yet itemized against the DOL fee schedule, and SUVs over 4,000 lb don't get the higher weight fee.
 
 ---
 
@@ -120,7 +125,7 @@ lib/sources/         API clients: FuelEconomy.gov, NHTSA, EIA (+ pure normalizer
 lib/share.ts         comparison <-> URL (tested)
 lib/view.ts          card/chart view models (tested)
 lib/catalog.ts       dropdown helpers (tested)
-supabase/migrations/ schema
+supabase/migrations/ original database schema (not used, see above)
 tests/               Vitest
 ```
 

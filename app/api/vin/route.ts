@@ -1,7 +1,7 @@
 /**
  * GET /api/vin?vin=2T1BURHE5GC512345
  * Decodes a VIN to a catalog year/make/model/trim. Mock mode knows the sample
- * VINs in lib/data/mock/seed.ts. TODO(db): live mode goes through NHTSA vPIC
+ * VINs in lib/data/mock/seed.ts; live mode goes through NHTSA vPIC
  * (see lib/data/live.ts decodeVin).
  */
 import { NextResponse, type NextRequest } from "next/server";
