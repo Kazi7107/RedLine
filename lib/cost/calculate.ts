@@ -50,9 +50,8 @@ interface ClassParams {
 }
 
 /**
- * Insurance ranges are anchored to Bankrate's 2026 Washington full-coverage average
- * ($1,919/yr: 40-year-old driver, clean record, good credit, 100/300/100 limits), which
- * the midsize range brackets. Other classes keep their original relativities to midsize.
+ * Insurance ranges are anchored to Bankrate's Washington full-coverage average
+ * ($1,919/yr, updated Feb 2026), which the midsize range brackets. Other classes keep their original relativities to midsize.
  * Other 2026 surveys put the WA average at $2,175-$2,323 (Insurance.com, Insurify, NerdWallet).
  */
 export const CLASS_PARAMS: Record<VehicleClass, ClassParams> = {

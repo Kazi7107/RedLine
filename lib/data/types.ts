@@ -42,7 +42,7 @@ export interface CatalogModel {
 // Raw source data
 // ---------------------------------------------------------------------------
 
-export type SourceId = "nhtsa" | "fueleconomy" | "eia" | "aaa" | "wa-dol" | "wa-dor" | "marketcheck";
+export type SourceId = "nhtsa" | "fueleconomy" | "eia" | "aaa" | "bankrate" | "wa-dol" | "wa-dor" | "marketcheck";
 
 export interface SourceStamp {
   id: SourceId;

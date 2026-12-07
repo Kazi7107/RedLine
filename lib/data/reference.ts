@@ -23,6 +23,7 @@ export const SOURCE_NAMES: Record<SourceId, string> = {
   fueleconomy: "FuelEconomy.gov",
   eia: "EIA",
   aaa: "AAA Your Driving Costs",
+  bankrate: "Bankrate",
   "wa-dol": "WA DOL",
   "wa-dor": "WA DOR",
   marketcheck: "MarketCheck",
@@ -39,7 +40,7 @@ export const stamp = (id: SourceId, pulledAt: string, stale = false, name = SOUR
 });
 
 /** Dates the hand-loaded reference tables were last updated. */
-export const REFERENCE_DATES = { aaa: "2026-09-15", waDor: "2026-10-01", waDol: "2026-07-01" } as const;
+export const REFERENCE_DATES = { aaa: "2026-09-15", bankrate: "2026-02-01", waDor: "2026-10-01", waDol: "2026-07-01" } as const;
 
 // ---------------------------------------------------------------------------
 // Index the seed once

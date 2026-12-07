@@ -14,6 +14,7 @@ import { money } from "../format";
 import { annualMilesError, mileageError, priceError, vinError, zipError } from "../validation";
 import { DEFAULT_ANNUAL_MILES, isValidKey } from "../share";
 import { liveSource } from "./live";
+import { REFERENCE_DATES, stamp } from "./reference";
 import { mockLatency, mockSource } from "./mock";
 import type {
   CategoryResult,
@@ -207,7 +208,7 @@ export async function getEstimate(
       note: `${vehicle.facts.mpgCombined} mpg combined`,
     },
     insurance: {
-      sources: [aaa],
+      sources: [stamp("bankrate", REFERENCE_DATES.bankrate)],
       method: "Full-coverage averages for this kind of car, adjusted for Washington rates and the car's age.",
       note: "Your real price depends on your age and driving record",
     },
@@ -274,7 +275,7 @@ export async function getEstimate(
     riskFlags: vehicle.facts.riskFlags,
     maintenanceSchedule: costs.maintenanceItems,
     overMarket: costs.overMarket,
-    sources: [safety.stamp, vehicle.stamp, gas.stamp, aaa, dol, dor, market.stamp],
+    sources: [safety.stamp, vehicle.stamp, gas.stamp, aaa, stamp("bankrate", REFERENCE_DATES.bankrate), dol, dor, market.stamp],
   };
   return full;
 }
