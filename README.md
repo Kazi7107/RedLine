@@ -122,7 +122,6 @@ lib/view.ts          card/chart view models (tested)
 lib/catalog.ts       dropdown helpers (tested)
 supabase/migrations/ schema
 tests/               Vitest
-*.html, style.css    CSS 496 course pages (static, separate from the app)
 ```
 
 ---
