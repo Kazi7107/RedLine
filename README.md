@@ -82,7 +82,7 @@ page / API route ──► lib/data/index.ts ──► DataSource (mock | live) 
 | VIN decode | **Live**, NHTSA vPIC, matched to the catalog | same |
 | Gas price | **Live**, EIA weekly WA regular (with key), else FuelEconomy.gov U.S. average | [lib/sources/eia.ts](lib/sources/eia.ts) |
 | Catalog of 28 cars, class, resale factor, units sold, risk flags | Reference | [lib/data/mock/seed.ts](lib/data/mock/seed.ts) via [lib/data/reference.ts](lib/data/reference.ts) |
-| Market value (median WA listing for the trim ± mileage) | Reference: listings snapshot, refreshed by hand | `typicalPrice` / `typicalMileage` in [lib/data/mock/seed.ts](lib/data/mock/seed.ts), `referenceMarketValue` |
+| Market value (median WA listing for the trim ± mileage) | Reference: Cars.com snapshot (Dec 2026) for the showcase trims, estimates for the rest; each car's label says which | [lib/data/mock/listings-snapshot.md](lib/data/mock/listings-snapshot.md), `typicalPrice` / `typicalMileage` in [lib/data/mock/seed.ts](lib/data/mock/seed.ts) |
 | Insurance (Bankrate WA average), maintenance and repair factors (AAA) | Reference | `CLASS_PARAMS` in [lib/cost/calculate.ts](lib/cost/calculate.ts) |
 | ZIP → sales tax / RTA | Reference (WA DOR, Q4 2026) | [lib/data/mock/locales.ts](lib/data/mock/locales.ts) |
 
