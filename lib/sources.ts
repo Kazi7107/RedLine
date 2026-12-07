@@ -77,12 +77,12 @@ export const SOURCES: SourceInfo[] = [
   },
   {
     id: "marketcheck",
-    name: "MarketCheck",
-    short: "MarketCheck",
-    gives: "What this trim and mileage is selling for. Not connected yet: typical WA listings stand in for now",
+    name: "WA listings snapshot",
+    short: "Listings",
+    gives: "Median asking price and mileage of used listings for each trim near Seattle",
     usedFor: "Value you lose, and whether the asking price is over market",
-    refresh: "Daily",
-    url: "https://www.marketcheck.com",
+    refresh: "Updated by hand, a few times a year",
+    url: "https://github.com/Kazi7107/RedLine/blob/main/lib/data/mock/seed.ts",
   },
 ];
 

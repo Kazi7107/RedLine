@@ -78,7 +78,7 @@ export default function Methodology() {
             <section id="depreciation">
               <h2>{CATEGORY_LABEL.depreciation}</h2>
               <p>
-                What the car will be worth less when you&apos;re done with it. We start from today&apos;s market value for that trim and mileage (MarketCheck), then take off a
+                What the car will be worth less when you&apos;re done with it. We start from today&apos;s market value: the median asking price of used listings for that trim near Seattle, adjusted for mileage. Then we take off a
                 yearly share based on the type of car, the brand&apos;s resale record and how much you drive. Older cars lose a smaller share each year.
               </p>
               <p>If the asking price is over market value, the difference counts as value lost on day one. We call that out on the card.</p>

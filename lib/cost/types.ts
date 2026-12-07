@@ -79,7 +79,7 @@ export interface CostInputs {
   locale: Locale;
   mileage: number;
   askingPrice: number;
-  /** Current market value (MarketCheck). Depreciation starts here. */
+  /** Current market value (median of WA listings for the trim, mileage-adjusted). Depreciation starts here. */
   marketValue: number;
   annualMiles: number;
   gasPrice: number;

@@ -153,9 +153,9 @@ export function StaleNotice({ stamp }: { stamp: SourceStamp }) {
         <Icon name="clock" size={16} />
       </span>
       <p>
-        <strong>Price from {shortDate(stamp.pulledAt)}, live data paused.</strong>{" "}
+        <strong>Market value from {shortDate(stamp.pulledAt)}.</strong>{" "}
         <span>
-          We hit today&apos;s limit with {stamp.name}, so market values are from our last update. Everything else is current. Totals may be off by a few hundred dollars.
+          Market values come from our {stamp.name}, which is due for a refresh. Everything else is current. Totals may be off by a few hundred dollars.
         </span>
       </p>
     </div>

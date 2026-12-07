@@ -38,8 +38,12 @@ import {
 } from "./reference";
 import type { DataSource, PricePoint, SafetyData, VinDecodeResult } from "./types";
 
-/** Typical listing prices in the reference table were last checked on this date. */
+/**
+ * Listings snapshot behind typicalPrice / typicalMileage in the seed.
+ * Update all three when the snapshot is refreshed.
+ */
 const LISTINGS_DATE = "2026-11-01";
+const LISTINGS_NAME = "WA listings snapshot (estimate)";
 const REFERENCE_GAS = 4.29;
 
 const warn = (what: string, err: unknown) => console.warn(`[redline] ${what} failed, using reference data:`, (err as Error).message);
@@ -137,9 +141,8 @@ export const liveSource: DataSource = {
   },
 
   async getMarketValue(trimKey, mileage) {
-    // Future (db): marketcheck_cache by trim + mileage bucket, refreshed daily with MARKETCHECK_API_KEY.
-    // Until then: the typical WA listing for this trim, adjusted for mileage.
-    return referenceMarketValue(trimKey, mileage, stamp("marketcheck", LISTINGS_DATE, false, "Typical WA listings"));
+    // Median listing price for this trim from the snapshot, adjusted for the buyer's mileage.
+    return referenceMarketValue(trimKey, mileage, stamp("marketcheck", LISTINGS_DATE, false, LISTINGS_NAME));
   },
 
   async getAaaStamp() {
@@ -192,7 +195,6 @@ export const liveSource: DataSource = {
   },
 
   async getTypicalListing(key) {
-    // Future (db): median price + mileage from marketcheck_cache.
     return typicalListing(key);
   },
 };

@@ -65,7 +65,7 @@ export function StatesGallery({ civic, corolla, saturn }: { civic: EstimateFull;
 
       <section aria-labelledby="st-stale" className="gallery__sec">
         <h2 id="st-stale" className="gallery__label">
-          Stale price · MarketCheck limit hit
+          Stale price · listings snapshot out of date
         </h2>
         <StaleNotice stamp={staleStamp} />
         <div className="cards cards--1 gallery__cards">

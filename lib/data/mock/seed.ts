@@ -19,8 +19,11 @@ export interface SeedTrim {
   /** FuelEconomy.gov vehicle id (vehicle_trims.fueleconomy_id). The live source reads MPG from it. */
   epaId: number;
   /** Typical listing price at typicalMileage, as of fall 2026. */
+  /** Median asking price and mileage of current used listings for this trim (see LISTINGS in reference.ts). */
   typicalPrice: number;
   typicalMileage: number;
+  /** How many listings the median came from. Unset = estimate, not yet checked against listings. */
+  listingCount?: number;
   msrp: number;
   common?: boolean;
   /** A sample VIN the mock decoder knows. */

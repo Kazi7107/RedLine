@@ -273,7 +273,7 @@ function CostLine({
         {stale && (
           <p className="small line__stale">
             <Icon name="clock" size={13} />
-            Market value from {shortDate(stale.pulledAt)}, live data paused.
+            Market value from {shortDate(stale.pulledAt)}, due for a refresh.
           </p>
         )}
       </div>

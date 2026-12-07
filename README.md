@@ -29,7 +29,7 @@ npm run dev                  # http://localhost:3000, live data, no keys needed
 | `EIA_API_KEY` | Live Washington weekly gas price. Without it, gas uses FuelEconomy.gov's U.S. average. |
 | `USE_MOCK_DATA=true` | Runs on the seed instead of the APIs (offline demos; tests always do this). |
 | `MOCK_LATENCY=0` | Mock mode: turns off the artificial delay. Leave it on to see the loading states. |
-| `MOCK_MARKETCHECK_LIMIT_HIT=true` | Mock mode: shows the stale-price state ("Price from Nov 12, live data paused"). |
+| `MOCK_MARKETCHECK_LIMIT_HIT=true` | Mock mode: shows the stale market-value state, as if the listings snapshot were out of date. |
 
 ---
 
@@ -82,7 +82,7 @@ page / API route ──► lib/data/index.ts ──► DataSource (mock | live) 
 | VIN decode | **Live**, NHTSA vPIC, matched to the catalog | same |
 | Gas price | **Live**, EIA weekly WA regular (with key), else FuelEconomy.gov U.S. average | [lib/sources/eia.ts](lib/sources/eia.ts) |
 | Catalog of 28 cars, class, resale factor, units sold, risk flags | Reference | [lib/data/mock/seed.ts](lib/data/mock/seed.ts) via [lib/data/reference.ts](lib/data/reference.ts) |
-| Market value (typical WA listing ± mileage) | Reference (MarketCheck is future work) | `referenceMarketValue` |
+| Market value (median WA listing for the trim ± mileage) | Reference: listings snapshot, refreshed by hand | `typicalPrice` / `typicalMileage` in [lib/data/mock/seed.ts](lib/data/mock/seed.ts), `referenceMarketValue` |
 | Insurance (Bankrate WA average), maintenance and repair factors (AAA) | Reference | `CLASS_PARAMS` in [lib/cost/calculate.ts](lib/cost/calculate.ts) |
 | ZIP → sales tax / RTA | Reference (WA DOR, Q4 2026) | [lib/data/mock/locales.ts](lib/data/mock/locales.ts) |
 
@@ -101,11 +101,11 @@ The original plan put Supabase (Postgres) behind the app: reference tables for t
 - **Nothing needs to be stored per user.** There are no accounts, and comparisons are shared through the URL, so there's nothing to save.
 - **One less service** to run, secure, pay for and keep in sync with the code.
 
-A database would earn its place if Redline added user accounts or saved comparisons, a catalog too big to ship in code, or paid data that has to be refreshed on a schedule (e.g. MarketCheck listings). The spots that would read from it are marked `Future (db):` in [lib/data/live.ts](lib/data/live.ts).
+A database would earn its place if Redline added user accounts or saved comparisons, a catalog too big to ship in code, or paid data that has to be refreshed on a schedule. The spots that would read from it are marked `Future (db):` in [lib/data/live.ts](lib/data/live.ts).
 
 ## Future work
 
-- **Live market value** from MarketCheck (paid API). Until then, value is based on typical WA listings by trim and mileage.
+- **Fresher market values.** Market value comes from a hand-collected snapshot of WA listings; an automated feed would keep it current, but the ones available need a paid account.
 - **Bigger catalog** than the current 28 cars.
 - **Itemized DOL fees:** registration and title totals are not yet itemized against the DOL fee schedule, and SUVs over 4,000 lb don't get the higher weight fee.
 

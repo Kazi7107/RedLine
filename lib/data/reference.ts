@@ -26,7 +26,7 @@ export const SOURCE_NAMES: Record<SourceId, string> = {
   bankrate: "Bankrate",
   "wa-dol": "WA DOL",
   "wa-dor": "WA DOR",
-  marketcheck: "MarketCheck",
+  marketcheck: "WA listings snapshot (estimate)",
 };
 
 const DAY = 86_400_000;
