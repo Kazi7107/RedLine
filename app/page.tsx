@@ -377,7 +377,7 @@ export default async function Home() {
                 All public data. Fuel, taxes and fees are close to exact. Insurance and repairs are ranges, and we say so wherever they show up.
               </p>
             </div>
-            <div className="src-table card" data-reveal>
+            <div className="src-table card" data-reveal role="region" aria-label="Data sources" tabIndex={0}>
               <table>
                 <thead>
                   <tr>

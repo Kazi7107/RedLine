@@ -35,7 +35,10 @@ import {
   today,
   typicalListing,
   vehicleRecord,
+  isOlderThan,
+  listingAreaFor,
   listingCountFor,
+  MARKET_STALE_DAYS,
 } from "./reference";
 import type { DataSource, PricePoint, SafetyData, VinDecodeResult } from "./types";
 
@@ -50,19 +53,22 @@ const REFERENCE_GAS = 4.29;
 
 const warn = (what: string, err: unknown) => console.warn(`[redline] ${what} failed, using reference data:`, (err as Error).message);
 
-/** NHTSA counts per model, cached for a day. Thousands of raw complaints go in; a few numbers come out. */
+/**
+ * NHTSA counts per model, cached for a day. Thousands of raw complaints go in; a few numbers come out.
+ * Any failed call throws, and unstable_cache doesn't store a throw, so a brief outage
+ * isn't pinned for 24 hours. The next request tries NHTSA again.
+ */
 const nhtsaCounts = unstable_cache(
   async (year: number, make: string, model: string) => {
-    const [recalls, complaints] = await Promise.allSettled([getRecalls(year, make, model), getComplaints(year, make, model)]);
+    const [recalls, complaints] = await Promise.all([getRecalls(year, make, model), getComplaints(year, make, model)]);
     return {
-      recalls: recalls.status === "fulfilled" ? normalizeRecalls(recalls.value) : null,
-      complaints: complaints.status === "fulfilled" ? countComplaints(complaints.value) : null,
-      complaintTotal: complaints.status === "fulfilled" ? complaints.value.length : null,
-      errors: [recalls, complaints].flatMap((r) => (r.status === "rejected" ? [String((r.reason as Error).message)] : [])),
+      recalls: normalizeRecalls(recalls),
+      complaints: countComplaints(complaints),
+      complaintTotal: complaints.length,
       pulledAt: today(),
     };
   },
-  ["nhtsa-counts-v3"],
+  ["nhtsa-counts-v4"],
   { revalidate: 60 * 60 * 24 },
 );
 
@@ -100,24 +106,21 @@ export const liveSource: DataSource = {
       warn(`NHTSA for ${modelKey}`, err);
       return ref;
     }
-    if (live.errors.length) warn(`NHTSA for ${modelKey}`, new Error(live.errors.join("; ")));
-
-    const counted = live.complaints ? Object.values(live.complaints).reduce((s, n) => s + (n ?? 0), 0) : 0;
+    const counted = Object.values(live.complaints).reduce((s, n) => s + (n ?? 0), 0);
     // NHTSA sometimes files no complaints under a model it has recalls for (2015 F-150).
     // That's a gap in their index, not a spotless car, so keep the reference counts.
-    const complaintsGap = live.complaints !== null && counted === 0 && Object.keys(m.seed.complaints).length > 0;
-    const complaints = live.complaints && !complaintsGap ? live.complaints : m.seed.complaints;
-    const allLive = live.recalls !== null && live.complaints !== null && !complaintsGap;
+    const complaintsGap = counted === 0 && Object.keys(m.seed.complaints).length > 0;
+    const complaints = complaintsGap ? m.seed.complaints : live.complaints;
 
     return {
-      recalls: live.recalls ?? ref.recalls,
+      recalls: live.recalls,
       complaints,
-      complaintSummary: complaints === live.complaints ? complaintSummary(complaints) : m.seed.complaintSummary,
+      complaintSummary: complaintsGap ? m.seed.complaintSummary : complaintSummary(complaints),
       unitsSold: m.seed.unitsSold, // Future (db): vehicle_models.units_sold
       stamp: stamp(
         "nhtsa",
-        allLive ? live.pulledAt : ref.stamp.pulledAt,
-        live.errors.length > 0,
+        complaintsGap ? ref.stamp.pulledAt : live.pulledAt,
+        false,
         complaintsGap ? "NHTSA (complaint counts from reference data)" : undefined,
       ),
     };
@@ -145,9 +148,12 @@ export const liveSource: DataSource = {
   async getMarketValue(trimKey, mileage) {
     // Median listing price for this trim from the snapshot, adjusted for the buyer's mileage.
     const n = listingCountFor(trimKey);
+    const date = n ? LISTINGS_DATE : ESTIMATES_DATE;
+    const stale = isOlderThan(date, MARKET_STALE_DAYS);
+    const where = listingAreaFor(trimKey) === "wa" ? "across Washington" : "near Seattle";
     const priceStamp = n
-      ? stamp("marketcheck", LISTINGS_DATE, false, `Cars.com listings near Seattle (${n} cars)`)
-      : stamp("marketcheck", ESTIMATES_DATE, false, "Typical WA listing (estimate)");
+      ? stamp("marketcheck", date, stale, `Cars.com listings ${where} (${n} cars)`)
+      : stamp("marketcheck", date, stale, "Typical WA listing (estimate)");
     return referenceMarketValue(trimKey, mileage, priceStamp);
   },
 
@@ -164,21 +170,24 @@ export const liveSource: DataSource = {
 
   async decodeVin(raw): Promise<VinDecodeResult | null> {
     const vin = raw.trim().toUpperCase();
-    let d: Awaited<ReturnType<typeof decodeVin>>;
-    try {
-      d = await decodeVin(vin);
-    } catch (err) {
-      warn("NHTSA vPIC", err);
-      return null;
-    }
+    // An outage throws through to the route's 503 ("VIN lookup is down"), so it isn't
+    // reported as "we don't cover that car".
+    const d = await decodeVin(vin);
     if (!d.year || !d.make || !d.model) return null;
 
     // vPIC says "RAV4" for the hybrid too; ElectrificationLevel tells them apart.
     const hybrid = /hybrid|HEV/i.test(d.electrification ?? "");
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const candidates = listCatalog().filter(
-      (c) => c.year === d.year && norm(c.make) === norm(d.make!) && (norm(c.model).startsWith(norm(d.model!)) || norm(d.model!).startsWith(norm(c.model))),
-    );
+    const sameModel = (ours: string, theirs: string | null) =>
+      !!theirs && (norm(ours).startsWith(norm(theirs)) || norm(theirs).startsWith(norm(ours)));
+    const inYearMake = listCatalog().filter((c) => c.year === d.year && norm(c.make) === norm(d.make!));
+    // Some makes put the sub-model in Model and the family in Series (BMW: "328i" / "3-series").
+    let viaSeries = false;
+    let candidates = inYearMake.filter((c) => sameModel(c.model, d.model));
+    if (!candidates.length) {
+      candidates = inYearMake.filter((c) => sameModel(c.model, d.series));
+      viaSeries = candidates.length > 0;
+    }
     const model =
       candidates.find((c) => /hybrid/i.test(c.model) === hybrid && norm(c.model) === norm(d.model!)) ??
       candidates.find((c) => /hybrid/i.test(c.model) === hybrid) ??
@@ -186,7 +195,9 @@ export const liveSource: DataSource = {
     if (!model) return null;
 
     const common = model.trims.find((t) => t.mostCommon)?.name;
-    const trimName = matchTrim(d.trim, model.trims.map((t) => t.name), common);
+    const names = model.trims.map((t) => t.name);
+    // When the family came from Series, Model is usually the trim ("328i").
+    const trimName = (viaSeries ? matchTrim(d.model, names, common) : null) ?? matchTrim(d.trim, names, common);
     const trim = model.trims.find((t) => t.name === trimName) ?? null;
     return {
       vin,

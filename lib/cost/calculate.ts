@@ -37,6 +37,8 @@ export const RULES = {
    */
   waBaseRegistration: 97.5,
   rtaRate: 0.011,
+  /** WA $75 yearly hybrid vehicle transportation electrification fee (RCW 46.17.324(2)). Any hybrid, any body. */
+  hybridFee: 75,
 } as const;
 
 interface ClassParams {
@@ -57,8 +59,7 @@ interface ClassParams {
 export const CLASS_PARAMS: Record<VehicleClass, ClassParams> = {
   compact: { depreciationRate: 0.11, insurance: [1500, 2125], repairBase: 520, tireSet: 640, brakeJob: 420, extraRegistration: 0 },
   midsize: { depreciationRate: 0.11, insurance: [1575, 2250], repairBase: 600, tireSet: 720, brakeJob: 460, extraRegistration: 0 },
-  // extraRegistration: WA $75 yearly hybrid vehicle transportation electrification fee (RCW 46.17.324(2)).
-  hybrid: { depreciationRate: 0.1, insurance: [1500, 2125], repairBase: 540, tireSet: 640, brakeJob: 380, extraRegistration: 75 },
+  hybrid: { depreciationRate: 0.1, insurance: [1500, 2125], repairBase: 540, tireSet: 640, brakeJob: 380, extraRegistration: 0 },
   "compact-suv": { depreciationRate: 0.1, insurance: [1575, 2200], repairBase: 620, tireSet: 820, brakeJob: 500, extraRegistration: 0 },
   "midsize-suv": { depreciationRate: 0.1, insurance: [1650, 2325], repairBase: 680, tireSet: 900, brakeJob: 540, extraRegistration: 0 },
   "pickup-midsize": { depreciationRate: 0.08, insurance: [1650, 2325], repairBase: 640, tireSet: 1000, brakeJob: 560, extraRegistration: 45 },
@@ -199,8 +200,10 @@ function repairs(input: CostInputs): YearRange[] {
       const distance = Math.abs(y + 1 - risk.peakYear);
       const weight = distance === 0 ? 0.5 : distance === 1 ? 0.25 : 0;
       const expected = ((risk.costLow + risk.costHigh) / 2) * risk.probability;
+      // Centered on the expected cost (cost x probability), so the midpoint, which drives the
+      // headline total, counts the risk once at its likelihood. The spread widens the range.
       low += expected * weight * 0.5;
-      high += risk.costHigh * weight;
+      high += expected * weight * 1.5;
     }
     years.push({ low: round(low), high: round(high) });
   }
@@ -209,7 +212,7 @@ function repairs(input: CostInputs): YearRange[] {
 
 function taxes(input: CostInputs): YearRange[] {
   const { facts, locale, askingPrice, asOfYear } = input;
-  const extra = CLASS_PARAMS[facts.vehicleClass].extraRegistration;
+  const extra = CLASS_PARAMS[facts.vehicleClass].extraRegistration + (facts.hybrid ? RULES.hybridFee : 0);
   return Array.from({ length: OWNERSHIP_YEARS }, (_, y) => {
     const age = asOfYear - facts.modelYear + y;
     let total = RULES.waBaseRegistration + extra;

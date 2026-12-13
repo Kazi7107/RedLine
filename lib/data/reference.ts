@@ -113,6 +113,7 @@ export function vehicleRecord(hit: Resolved, mpg: number, mpgStamp: SourceStamp)
       germanLuxury: Boolean(seed.germanLuxury),
       resaleFactor: seed.resale,
       syntheticOil: seed.synthetic,
+      hybrid: seed.vehicleClass === "hybrid" || /hybrid/i.test(seed.model),
       riskFlags: seed.risks ?? [],
     },
     note: seed.note,
@@ -136,6 +137,17 @@ export function referenceSafety(modelKey: string, safetyStamp: SourceStamp): Saf
 /** How many listings this trim's market value came from; null = estimate. */
 export function listingCountFor(trimKey: string): number | null {
   return BY_TRIM.get(trimKey)?.trim.listingCount ?? null;
+}
+
+export function listingAreaFor(trimKey: string): "seattle" | "wa" {
+  return BY_TRIM.get(trimKey)?.trim.listingArea ?? "seattle";
+}
+
+/** Hand-collected market values count as out of date this many days after collection. */
+export const MARKET_STALE_DAYS = 90;
+
+export function isOlderThan(isoDate: string, days: number, now = new Date()): boolean {
+  return now.getTime() - new Date(`${isoDate}T00:00:00Z`).getTime() > days * 86_400_000;
 }
 
 /** Market value from the typical listing for this trim, adjusted for mileage. */

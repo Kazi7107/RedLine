@@ -199,7 +199,7 @@ export async function getEstimate(
   const method: Record<CategoryKey, { sources: SourceStamp[]; method: string; note: string }> = {
     depreciation: {
       sources: [market.stamp, aaa],
-      method: "Starts at today's market value for this trim and mileage, then applies yearly value loss for its age, brand and how much you drive.",
+      method: "Starts at today's market value for this trim and mileage (or your price, if lower), then applies yearly value loss for its age, brand and how much you drive.",
       note: costs.overMarket > 0 ? `Includes ${money(costs.overMarket)} over market value` : "What it's worth less each year",
     },
     fuel: {
@@ -224,7 +224,7 @@ export async function getEstimate(
     },
     taxes: {
       sources: [dor, dol],
-      method: `${(locale.salesTaxRate * 100).toFixed(1)}% sales tax in ${locale.county} County plus WA's ${(RULES.motorVehicleSalesTax * 100).toFixed(1)}% motor vehicle tax, then yearly WA registration${locale.rta ? " and the Sound Transit (RTA) excise tax" : ""}.`,
+      method: `${(locale.salesTaxRate * 100).toFixed(1)}% sales tax ${locale.county ? `in ${locale.county} County` : `for ZIP ${locale.zip}`} plus WA's ${(RULES.motorVehicleSalesTax * 100).toFixed(1)}% motor vehicle tax, then yearly WA registration${locale.rta ? " and the Sound Transit (RTA) excise tax" : ""}.`,
       note: "Based on your ZIP",
     },
   };

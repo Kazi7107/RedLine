@@ -71,4 +71,24 @@ describe("pickBestValue", () => {
     expect(pickBestValue([car("Civic", 30500)])).toBeNull();
     expect(pickBestValue([car("Civic", 30500), car("Astra", null)])).toBeNull();
   });
+
+  it("measures the $300 window from the cheapest car, whatever the order", () => {
+    const cars = [car("A", 10000, 50), car("B", 10250, 60), car("C", 10500, 70)];
+    for (const order of [cars, [...cars].reverse(), [cars[1], cars[2], cars[0]]]) {
+      const best = pickBestValue(order);
+      expect(best?.id).toBe("B");
+      expect(best?.reason).toBe("About the same 5-year cost as the A, but more reliable.");
+    }
+  });
+
+  it("never claims 'more reliable' between equally reliable cars", () => {
+    for (const order of [
+      [car("X", 30200, 80), car("Y", 30000, 80)],
+      [car("Y", 30000, 80), car("X", 30200, 80)],
+    ]) {
+      const best = pickBestValue(order);
+      expect(best?.id).toBe("Y");
+      expect(best?.reason).not.toContain("more reliable");
+    }
+  });
 });

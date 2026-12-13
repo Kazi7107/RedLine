@@ -155,7 +155,7 @@ export function StaleNotice({ stamp }: { stamp: SourceStamp }) {
       <p>
         <strong>Market value from {shortDate(stamp.pulledAt)}.</strong>{" "}
         <span>
-          Market values come from our {stamp.name}, which is due for a refresh. Everything else is current. Totals may be off by a few hundred dollars.
+          Our market values are due for a refresh, so totals may be off by a few hundred dollars. Everything else is current.
         </span>
       </p>
     </div>

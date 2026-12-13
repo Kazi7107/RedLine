@@ -328,7 +328,7 @@ export function CompareApp({ catalog, initial, initialMode, initialEdit, prefill
       <div className="results__assume">
         <span className="pill">{integer(annualMiles)} mi/yr</span>
         <span className="pill">{location ? `Gas $${location.gasPrice.toFixed(2)}/gal` : "Gas price…"}</span>
-        <span className="pill">{location ? `${location.county} Co., WA` : `ZIP ${zip}`}</span>
+        <span className="pill">{location?.county ? `${location.county} Co., WA` : `ZIP ${zip}`}</span>
         <button type="button" className="link-btn" onClick={() => setAssumeOpen(true)}>
           Change
         </button>

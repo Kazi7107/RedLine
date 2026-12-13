@@ -24,6 +24,8 @@ export interface SeedTrim {
   typicalMileage: number;
   /** How many listings the median came from. Unset = estimate, not yet checked against listings. */
   listingCount?: number;
+  /** Where the listings came from: within 100 mi of Seattle (default) or WA-wide when that was too thin. */
+  listingArea?: "seattle" | "wa";
   msrp: number;
   common?: boolean;
   /** A sample VIN the mock decoder knows. */
@@ -84,7 +86,7 @@ export const SEED: SeedModel[] = [
     note: "Solid all-rounder. Owner complaints are mostly annoying stuff, not engine or transmission.",
     trims: [
       { name: "LX", engine: "2.0L CVT", mpg: 34, epaId: 38247, typicalPrice: 16900, typicalMileage: 68400, msrp: 19700, common: true, vin: "19XFC2F59HE012345" },
-      { name: "EX", engine: "1.5L turbo CVT", mpg: 36, epaId: 38249, typicalPrice: 17200, typicalMileage: 79850, listingCount: 5, msrp: 22600 },
+      { name: "EX", engine: "1.5L turbo CVT", mpg: 36, epaId: 38249, typicalPrice: 17200, typicalMileage: 79850, listingCount: 5, listingArea: "wa", msrp: 22600 },
       { name: "Sport", engine: "2.0L manual", mpg: 32, epaId: 38246, typicalPrice: 17850, typicalMileage: 60000, msrp: 21300 },
     ],
   },

@@ -179,7 +179,8 @@
 }
 @media (max-width: 860px) {
   .method-body {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) so the wide sources table scrolls inside its card instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .method-toc {
     position: static;

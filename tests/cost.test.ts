@@ -10,6 +10,7 @@ const facts: VehicleFacts = {
   germanLuxury: false,
   resaleFactor: 0.85,
   syntheticOil: false,
+  hybrid: false,
   riskFlags: [],
 };
 
@@ -111,6 +112,24 @@ describe("methodology adjustments", () => {
     const extra = cat(risky, "repairs").years.map((y, i) => y.high - cat(plain, "repairs").years[i].high);
     expect(extra[1]).toBe(Math.max(...extra));
     expect(extra[4]).toBe(0);
+  });
+
+  it("adds a known risk to the midpoint at its expected cost, not its worst case", () => {
+    const risk = { id: "t", component: "Transmission", title: "", body: "", costLow: 1800, costHigh: 4200, probability: 0.25, peakYear: 2, checkTip: "" };
+    const risky = calculateCosts({ ...base, facts: { ...facts, riskFlags: [risk] } });
+    const plain = calculateCosts(base);
+    const added = cat(risky, "repairs").years.reduce((s, y) => s + mid(y), 0) - cat(plain, "repairs").years.reduce((s, y) => s + mid(y), 0);
+    // Peak year 2 puts 100% of the weight inside the 5 years: (1800 + 4200) / 2 x 0.25 = 750.
+    expect(Math.abs(added - 750)).toBeLessThanOrEqual(5);
+  });
+});
+
+describe("hybrid fee", () => {
+  it("charges the $75 yearly hybrid fee by powertrain, not body class", () => {
+    const suv = { ...base, facts: { ...facts, vehicleClass: "compact-suv" as const } };
+    const gas = cat(calculateCosts(suv), "taxes").years;
+    const hyb = cat(calculateCosts({ ...suv, facts: { ...suv.facts, hybrid: true } }), "taxes").years;
+    hyb.forEach((y, i) => expect(y.low - gas[i].low).toBe(75));
   });
 });
 

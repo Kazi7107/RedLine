@@ -30,6 +30,8 @@ export interface VpicDecode {
   make: string | null;
   model: string | null;
   trim: string | null;
+  /** Model family when Model is a sub-model, e.g. BMW: Model "328i", Series "3-series". */
+  series: string | null;
   displacementL: string | null;
   electrification: string | null;
   errorText: string | null;
@@ -46,6 +48,7 @@ export async function decodeVin(vin: string): Promise<VpicDecode> {
     make: r.Make || null,
     model: r.Model || null,
     trim: r.Trim || r.Series || null,
+    series: r.Series || null,
     displacementL: r.DisplacementL || null,
     electrification: r.ElectrificationLevel || null,
     errorText: r.ErrorCode && r.ErrorCode !== "0" ? r.ErrorText : null,

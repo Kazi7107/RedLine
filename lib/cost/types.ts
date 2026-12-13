@@ -61,6 +61,8 @@ export interface VehicleFacts {
   resaleFactor: number;
   /** Synthetic oil + longer intervals. */
   syntheticOil: boolean;
+  /** Gas-electric hybrid, whatever its body class. Owes the WA hybrid fee. */
+  hybrid: boolean;
   riskFlags: RiskFlag[];
 }
 

@@ -78,10 +78,13 @@ export default function Methodology() {
             <section id="depreciation">
               <h2>{CATEGORY_LABEL.depreciation}</h2>
               <p>
-                What the car will be worth less when you&apos;re done with it. We start from today&apos;s market value: the median asking price of used listings for that trim near Seattle, adjusted for mileage. Then we take off a
+                What the car will be worth less when you&apos;re done with it. We start from today&apos;s market value: the median asking price of used listings for that trim near Seattle (across Washington when there are too few nearby), adjusted for mileage. Then we take off a
                 yearly share based on the type of car, the brand&apos;s resale record and how much you drive. Older cars lose a smaller share each year.
               </p>
-              <p>If the asking price is over market value, the difference counts as value lost on day one. We call that out on the card.</p>
+              <p>
+                If the asking price is over market value, the difference counts as value lost on day one. We call that out on the card. If it&apos;s under market, we start
+                from your price instead, so a good deal isn&apos;t counted as value you lose.
+              </p>
             </section>
 
             <section id="fuel">
@@ -185,7 +188,7 @@ export default function Methodology() {
 
             <section id="sources">
               <h2>Sources and refresh rates</h2>
-              <div className="src-table card">
+              <div className="src-table card" role="region" aria-label="Data sources" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -214,7 +217,7 @@ export default function Methodology() {
               </div>
               <p>
                 We cache every source and refresh it on that schedule. If a live feed is down or we hit a usage limit, we keep showing the last good value and say so, for
-                example &ldquo;Price from Nov 12, live data paused&rdquo;.
+                example &ldquo;Price from Nov 12&rdquo;. Market values are collected by hand, so 90 days after a snapshot we mark them as due for a refresh.
               </p>
             </section>
 
